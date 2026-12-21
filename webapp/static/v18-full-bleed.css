@@ -1,0 +1,92 @@
+/* TacticTwin v1.8 — cinematic full-bleed, long cover and live scenario theatre.
+   Scope is visual only; simulated positions are always taken from the backend. */
+:root{--tt-edge:clamp(18px,4vw,76px)}
+#page-home{min-width:0}
+/* The hero is full viewport width, even though other content uses a max-width shell. */
+#page-home .cinema-hero{
+  width:100vw; max-width:none; margin-left:calc(50% - 50vw) !important;
+  margin-right:calc(50% - 50vw) !important; border:0;
+  min-height:clamp(660px,84vh,930px); height:auto; overflow:hidden;
+  background:#070b08; display:flex; flex-direction:column; justify-content:center;
+}
+#page-home .cinema-hero-art{background-position:center 46%;background-size:cover}
+#page-home .cinema-hero-content{width:min(100%,870px);max-width:min(57%,790px);padding-left:max(var(--tt-edge),calc((100vw - 1580px)/2 + 64px));padding-right:24px;padding-top:clamp(110px,9vw,165px);padding-bottom:170px;transform:none}
+#page-home .hero-bottom{left:max(var(--tt-edge),calc((100vw - 1580px)/2 + 64px));right:var(--tt-edge);bottom:24px}
+#page-home .cinema-hero h1{max-width:760px}
+#page-home .reel-index{margin-top:0;}
+/* Long feature photo: no letterboxed or blurred empty space. The portrait imagery
+   fills the complete tall tile; text sits over a protected bottom gradient. */
+#page-home .reel-main{position:relative !important;display:block !important;min-height:820px !important;overflow:hidden;background:#080e0b}
+#page-home .reel-main .reel-art{position:absolute !important;inset:0 !important;height:100% !important;min-height:100% !important;width:100% !important;aspect-ratio:auto !important;display:block !important;border:0;overflow:hidden}
+#page-home .reel-main .reel-art::before{display:none !important}
+#page-home .reel-main .reel-art img,
+#page-home .reel-main:hover .reel-art img {width:100% !important;height:100% !important;max-width:none;object-fit:cover !important;object-position:center 47% !important;transform:scale(1.002) !important;position:absolute !important;inset:0 !important;filter:saturate(.95) contrast(1.04) !important}
+#page-home .reel-main::after{display:block !important;content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(4,9,6,.16) 0%,transparent 36%,rgba(4,9,6,.27) 54%,rgba(3,8,4,.94) 96%)}
+#page-home .reel-main .reel-tile-top{z-index:4}
+#page-home .reel-main .reel-tile-copy{position:absolute !important;bottom:0 !important;left:0 !important;right:0 !important;z-index:3 !important;width:100% !important;max-width:none !important;background:transparent !important;padding:32px clamp(24px,3.1vw,48px) clamp(35px,4vw,60px) !important}
+#page-home .reel-main .reel-tile-copy h3{font-size:clamp(51px,5.25vw,82px);max-width:9ch;margin-bottom:17px;line-height:.94;text-wrap:balance}
+#page-home .reel-main .reel-tile-copy h3 br{display:block}
+#page-home .reel-main .reel-tile-copy p{color:#e9eee7;max-width:40ch;text-shadow:0 2px 16px #000;font-size:15px}
+#page-home .reel-main .reel-link{color:#e6ff9d}
+#page-home .reel-main:focus-visible{outline:3px solid #d9f57a;outline-offset:3px}
+/* Remove the site-wide engineering descriptor and keep only authored credit. */
+.topbar>.topbar-right{display:none !important}
+footer.footer.filmroom-signature{justify-content:center;align-items:center;gap:6px;text-align:center;padding:36px 14px 42px;margin-top:28px;color:#c1d1ba;font:500 clamp(13px,1.2vw,16px) var(--editorial-text,Arial,sans-serif);letter-spacing:.01em;border-top:1px solid rgba(217,245,122,.14)}
+footer.footer.filmroom-signature strong{color:#eff9e8;font-weight:750}
+footer.footer.filmroom-signature [role="img"]{display:inline-block;font-size:1.1em;filter:drop-shadow(0 0 7px rgba(255,95,85,.22))}
+/* The three-step navigation is given breathing room below the chapter image. */
+#page-video .process-steps{margin-top:24px !important;padding-top:13px;padding-bottom:23px;align-items:center;gap:10px 24px;min-height:70px;border-top:1px solid rgba(217,245,122,.10)}
+#page-video .process-steps span{padding-block:4px}
+#page-video .process-steps b{font-variant-numeric:tabular-nums}
+/* Live, model-coordinate scenario. Broadcast chrome is overlay, not a substitute for data. */
+#page-tactics .pitch-stage{position:relative;isolation:isolate}
+#page-tactics .scenario-hud{pointer-events:none;position:absolute;left:clamp(10px,2vw,22px);right:auto;bottom:clamp(15px,3vw,38px);width:min(78%,325px);z-index:5;padding:11px 13px;border:1px solid rgba(221,247,160,.33);border-radius:9px;background:linear-gradient(110deg,rgba(7,14,9,.88),rgba(13,25,15,.64));backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.32);display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px}
+#page-tactics .scenario-hud[hidden]{display:none !important}
+#page-tactics .scenario-hud-title{font:700 9px var(--editorial-mono,Consolas,monospace);color:#d9f57a;letter-spacing:.9px}
+#page-tactics #scenarioHudTime{font:800 19px var(--editorial-display,Arial,sans-serif);color:white;font-variant-numeric:tabular-nums;text-align:right}
+#page-tactics #scenarioHudTag{grid-column:1/-1;color:#bac7b5;font-size:10px}
+#page-tactics #pitchContainer #sim-trajectory{pointer-events:none}
+#page-tactics #pitchContainer .sim-trajectory-glow{stroke:#b5f695;stroke-width:10;opacity:.16;fill:none;stroke-linecap:round}
+#page-tactics #pitchContainer .sim-trajectory-track{stroke:#e5ffb6;stroke-width:2.5;opacity:.85;fill:none;stroke-linecap:round;stroke-dasharray:5 8}
+#page-tactics #pitchContainer .sim-trajectory-progress{stroke:#eeffa4;stroke-width:4;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 7px #d9f57a)}
+#page-tactics .sim-playback-shell{margin-top:18px;padding:15px 13px;background:linear-gradient(165deg,#121f15,#0b120e);border:1px solid #2d4030;border-radius:12px}
+#page-tactics .sim-playback-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+#page-tactics .sim-playback-top strong{font-size:12px;color:#effadf}
+#page-tactics .sim-playback-top span{font-size:10px;color:#adbdaa;font-family:var(--editorial-mono,Consolas,monospace)}
+#page-tactics .sim-playback-shell input[type="range"]{width:100%;accent-color:#d9f57a;cursor:pointer;margin:4px 0 8px}
+#page-tactics .scenario-playback{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:stretch;margin:8px 0}
+#page-tactics .scenario-playback button,#page-tactics .scenario-playback select{min-height:38px;border:1px solid #476044;border-radius:7px}
+#page-tactics .scenario-playback select{background:#19281b;color:#eff7e7;font:650 12px var(--editorial-text,Arial,sans-serif);padding:0 8px;max-width:75px}
+#page-tactics .scenario-play{background:#d9f57a;color:#0f1c0f;font-weight:850}
+#page-tactics .scenario-rewind{background:#172619;color:#d4e4cc}
+#page-tactics .sim-choice{border-radius:9px;transition:border-color .18s,background .18s}
+#page-tactics .sim-choice.active{border-color:#d9f57a;background:linear-gradient(90deg,rgba(217,245,122,.16),rgba(217,245,122,.03))}
+#page-tactics .simulation-result > strong{font-variant-numeric:tabular-nums}
+@media(max-width:1100px){
+  #page-home .cinema-hero{width:100vw;min-height:0!important;height:auto!important}
+  #page-home .cinema-hero-content{width:100%;max-width:100%;padding:clamp(20px,3vw,42px) var(--tt-edge) 24px !important}
+  #page-home .hero-bottom{left:auto;right:auto}
+  #page-home .reel-main{min-height:680px !important}
+  #page-home .reel-main .reel-tile-copy h3{font-size:clamp(47px,6vw,78px)}
+}
+@media(max-width:680px){
+  #page-home .cinema-hero{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw) !important;margin-right:calc(50% - 50vw) !important}
+  #page-home .cinema-hero-content{padding:22px 20px 22px !important}
+  #page-home .reel-main{min-height:590px !important}
+  #page-home .reel-main .reel-art img,#page-home .reel-main:hover .reel-art img{object-position:center 37% !important}
+  #page-home .reel-main .reel-tile-copy{padding:24px 21px 30px !important}
+  #page-home .reel-main .reel-tile-copy h3{font-size:clamp(47px,12vw,65px);line-height:.95}
+  #page-home .reel-main .reel-tile-copy p{font-size:13px}
+  #page-video .process-steps{margin-top:20px !important;padding-top:18px;gap:12px 16px;min-height:auto}
+  #page-tactics .scenario-hud{width:min(85%,260px);left:10px;bottom:12px;padding:8px 10px}
+  #page-tactics #scenarioHudTime{font-size:16px}
+  footer.footer.filmroom-signature{padding-bottom:32px}
+}
+@media(max-width:420px){#page-tactics .scenario-playback{grid-template-columns:1fr auto auto}#page-tactics .scenario-playback .scenario-rewind{padding-inline:8px}#page-tactics .scenario-playback select{max-width:58px}}
+@media(prefers-reduced-motion:reduce){#page-home .reel-main .reel-art img,#page-tactics #sim-trajectory{transition:none!important;animation:none!important}}
+/* Small tactical sidebars: playback controls must never squeeze text vertically. */
+#page-tactics .scenario-playback{grid-template-columns:minmax(0,1fr) 72px !important;gap:8px !important}
+#page-tactics .scenario-playback .scenario-play{grid-column:1/-1;width:100%;white-space:nowrap;min-width:0;line-height:1.2}
+#page-tactics .scenario-playback .scenario-rewind{grid-column:1;white-space:nowrap;line-height:1.2}
+#page-tactics .scenario-playback #simSpeed{grid-column:2;width:100%;max-width:none;min-width:0;white-space:nowrap}
+@media(max-width:420px){#page-tactics .scenario-playback{grid-template-columns:minmax(0,1fr) 68px !important}}

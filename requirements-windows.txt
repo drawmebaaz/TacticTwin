@@ -1,0 +1,2 @@
+# From the extracted project root, use a Python 3.10–3.12 virtual environment.
+-e .[web,vision,test]

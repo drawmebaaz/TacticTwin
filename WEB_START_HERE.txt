@@ -1,0 +1,16 @@
+TACTICTWIN 2.0
+
+Extract the entire ZIP into a new folder. Keep your previous version intact.
+
+PLAY NOW
+Open TacticTwin_Demo.html in Chrome or Edge. Choose Break the press.
+Click Find a pass, choose a cell in the grid, then Play pass.
+The gold route is your first choice. The white route is the alternative.
+
+ANALYZE VIDEO ON WINDOWS
+Install Python 3.11 (64-bit) if needed. Run START_TACTICTWIN.bat.
+The first start downloads dependencies. The first analysis may download YOLO weights.
+Keep the command window open. Ctrl+C stops the server.
+For NVIDIA acceleration run check_gpu_windows.bat first. See README.md.
+
+Video analysis needs the Python app. The demo works without it.

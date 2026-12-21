@@ -1,0 +1,17 @@
+@echo off
+cd /d "%~dp0"
+if not exist .venv\Scripts\python.exe (
+  echo Existing Python environment not found. Install TacticTwin with setup_windows.bat.
+  pause
+  exit /b 1
+)
+echo Checking the v0.6 performance modules. No packages will be reinstalled.
+.venv\Scripts\python.exe -c "from football_vision.reader import VideoFrameReader; from webapp.indexed_frames import IndexedFrames; from webapp.server import app; print('TacticTwin v0.6 performance modules: OK')"
+if errorlevel 1 (
+  echo The upgrade check failed. Verify the patch was extracted beside app.py.
+  pause
+  exit /b 1
+)
+echo.
+echo Upgrade ready. Run .\launch_windows.bat to start the website.
+pause

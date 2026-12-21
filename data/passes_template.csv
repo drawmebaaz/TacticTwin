@@ -1,0 +1,2 @@
+match_id,period,frame,passer_id,receiver_id,success,label_source
+example,1,100,home_8,home_9,1,verified_manual_annotation

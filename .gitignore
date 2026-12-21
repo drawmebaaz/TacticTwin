@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+upstream/
+outputs/*
+!outputs/.gitkeep
+data/real_*
+data/tracker_*
+*.pt
+*.joblib
+node_modules/

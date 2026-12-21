@@ -1,0 +1,341 @@
+/* TacticTwin 1.5 — a unified final responsive layer.
+   Do not crop informational imagery (labels/arrows/charts). Photographic
+   crops are reserved for the desktop film hero, with a tablet/mobile full frame.
+   This file intentionally loads after legacy styles. */
+:root { --frame-gutter: clamp(16px, 3.2vw, 48px); }
+html,body { width:100%; max-width:100%; }
+body { overflow-x:clip; }
+img,video,svg { max-width:100%; }
+.page-container,.page,.main-area,.two-col,.tactic-main,.pitch-column,.tactic-rail { min-width:0; }
+.page-container { padding-left:var(--frame-gutter); padding-right:var(--frame-gutter); }
+button,select,input,textarea { min-width:0; }
+button { max-width:100%; }
+/* Avoid multi-line nav and clipped status indicators. */
+.site-header.sidebar { padding-inline:var(--frame-gutter); }
+.site-header .site-controls { min-width:0; }
+.brand-wordmark { min-width:0; }
+.brand-wordmark small { white-space:nowrap; }
+.site-header .nav-item { white-space:nowrap; }
+.topbar { padding-inline:var(--frame-gutter); }
+/* The hero remains an art-directed photograph only at roomy widths. */
+#page-home .cinema-hero { isolation:isolate; }
+#page-home .cinema-hero-art { background-position: 61% 49%; }
+#page-home .cinema-hero-content { max-width:min(55%,690px); }
+#page-home .cinema-hero h1 { overflow-wrap:normal; }
+#page-home .hero-actions { flex-wrap:wrap; }
+#page-home .hero-actions .button { min-width:0; }
+#page-home .reels-heading { min-width:0; }
+#page-home .reels-heading > div { min-width:0; }
+/* Artwork with tactical labels should have a dedicated, fully visible image stage. */
+#page-home .reel-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.14fr) minmax(0,0.9fr);
+  grid-template-rows:repeat(2,minmax(360px,auto));
+  gap:16px;
+}
+#page-home .reel-tile {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+  transform:none;
+  background:#0c110e;
+  box-shadow:0 12px 45px rgba(0,0,0,.22);
+}
+#page-home .reel-main { grid-column:1;grid-row:1/3; }
+#page-home .reel-tactics { grid-column:2;grid-row:1; }
+#page-home .reel-whatif { grid-column:2;grid-row:2; }
+#page-home .reel-tile::after { display:none; }
+#page-home .reel-tile::before { display:none; }
+#page-home .reel-art {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-width:0;
+  flex:0 0 auto;
+  overflow:hidden;
+  aspect-ratio:16/9;
+  background:#0b140f;
+  isolation:isolate;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+#page-home .reel-main .reel-art { flex:1 1 auto; min-height:395px; aspect-ratio:auto; }
+#page-home .reel-art::before {
+  content:"";
+  position:absolute;
+  inset:-24px;
+  background-size:cover;
+  background-position:center;
+  filter:blur(22px) brightness(.35) saturate(.65);
+  transform:scale(1.05);
+  z-index:-1;
+}
+#page-home .reel-main .reel-art::before { background-image:url('/assets/visuals/scene_match.webp'); }
+#page-home .reel-tactics .reel-art::before { background-image:url('/assets/visuals/cover_tactics.webp'); }
+#page-home .reel-whatif .reel-art::before { background-image:url('/assets/visuals/cover_futures.webp'); }
+#page-home .reel-tile .reel-art img,
+#page-home .reel-tile:hover .reel-art img {
+  position:relative;
+  display:block;
+  inset:auto;
+  width:100%; height:100%;
+  object-fit:contain;
+  object-position:center;
+  filter:none;
+  transform:none;
+  transition:none;
+  z-index:0;
+}
+#page-home .reel-tile .reel-tile-top { inset:14px 14px auto; right:14px; left:14px; top:14px; z-index:4; }
+#page-home .reel-tile .reel-tile-copy,
+#page-home .reel-main .reel-tile-copy {
+  position:relative;
+  bottom:auto; left:auto; right:auto;
+  flex:0 0 auto;
+  width:100%;
+  padding:20px clamp(18px,2.4vw,30px) 24px;
+  z-index:3;
+  background:linear-gradient(180deg,#151e17,#0b100c);
+}
+#page-home .reel-tile-copy h3,
+#page-home .reel-main .reel-tile-copy h3 {
+  font-size:clamp(26px,3.4vw,50px);
+  line-height:1.03;
+  letter-spacing:-1.5px;
+  margin:6px 0 9px;
+}
+#page-home .reel-main .reel-tile-copy h3 { font-size:clamp(40px,5.1vw,76px); }
+#page-home .reel-tile-copy h3 br { display:none; }
+#page-home .reel-tile-copy p { max-width:45ch; font-size:14px;line-height:1.48; }
+#page-home .reel-link { margin-top:14px; }
+#page-home .reel-tile:hover { border-color:rgba(217,245,122,.48); }
+#page-home .reel-tile:hover .reel-corner-icon { transform:translate(1px,-1px); }
+/* A tactical image must preserve the whole plotted pitch, labels and arrows. */
+#page-home .moment-feature { min-height:0;align-items:stretch; }
+#page-home .moment-visual { display:grid; place-items:center; min-width:0; aspect-ratio:16/9; background:#101912; }
+#page-home .moment-visual img,
+#page-home .moment-visual:hover img {
+  position:relative;
+  width:100%; height:100%;
+  display:block;
+  object-fit:contain;
+  object-position:center;
+  transform:none;
+  filter:none;
+  transition:none;
+}
+#page-home .moment-visual::after { box-shadow:none; }
+#page-home .moment-copy { min-width:0; }
+/* Video data and generated footage must never be cover-cropped. */
+#page-video video,#page-video .upload-preview,#page-video #resultVideo {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:min(68vh,700px);
+  object-fit:contain;
+  background:#050807;
+  border-radius:4px;
+}
+#page-video video.hidden { display:none; }
+#page-video .dropzone { min-width:0; }
+#page-video .two-col > * { min-width:0; }
+/* Keep the data-driven pitch entirely visible regardless of panel width. */
+#page-tactics .pitch-container { width:100%;overflow:hidden; }
+#page-tactics .pitch-container svg { width:100%; height:auto; display:block; max-height:none; aspect-ratio:1100/715; }
+#page-tactics .pitch-container.broadcast-view svg { transform:rotateX(7deg) scale(.96); }
+#page-tactics .pitch-head { gap:12px; }
+#page-tactics .pitch-head-actions { min-width:0; }
+#page-tactics .option-row { min-width:0; }
+#page-tactics .option-name { overflow-wrap:anywhere; }
+#page-tactics .option-reason { white-space:normal; line-height:1.5; text-overflow:clip; }
+#page-tactics .options-list { min-width:0; }
+#page-tactics .simulation-result { overflow-wrap:anywhere; }
+/* Tablet uses the image as a full natural-ratio film frame, not a cropped cover. */
+@media (max-width:1100px) {
+  #page-home .cinema-hero { display:flex;flex-direction:column; height:auto!important;min-height:0!important; position:relative; margin:0; }
+  #page-home .cinema-hero-art { display:none!important; }
+  #page-home .cinema-hero::after { display:none!important; }
+  #page-home .hero-noise { display:none; }
+  #page-home .mobile-hero-still {
+    display:block!important; width:100%;max-width:100%;
+    order:0;position:relative;line-height:0;background:#080e0a;z-index:0;
+  }
+  #page-home .mobile-hero-still img {
+    display:block;
+    width:100%;height:auto;
+    aspect-ratio:1814/867;
+    object-fit:contain;
+    object-position:center;
+  }
+  #page-home .cinema-hero-content {
+    order:1; position:relative;z-index:1;
+    width:100%; max-width:none;
+    transform:none!important;
+    padding:clamp(22px,3vw,36px) clamp(18px,3vw,36px) 24px!important;
+    background:linear-gradient(180deg,#101711,#080b09);
+  }
+  #page-home .cinema-hero h1 { font-size:clamp(51px,7.8vw,83px); max-width:100%; margin:12px 0 14px; letter-spacing:-2.7px; }
+  #page-home .cinema-hero h1 em { font-size:.8em; }
+  #page-home .cinema-hero-content>p { max-width:60ch; }
+  #page-home .hero-bottom { order:2;position:static!important;display:flex!important; padding:12px clamp(18px,3vw,36px) 20px!important;background:#080b09; }
+  #page-home .reel-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; }
+  #page-home .reel-main { grid-row:1;grid-column:1/-1; }
+  #page-home .reel-main .reel-art { min-height:0;aspect-ratio:16/9; }
+  #page-home .reel-tactics { grid-row:2;grid-column:1; }
+  #page-home .reel-whatif { grid-row:2;grid-column:2; }
+  #page-home .reel-main .reel-tile-copy h3 { font-size:clamp(44px,5.7vw,66px); }
+  #page-home .reels-heading { gap:22px; }
+  #page-home .reels-heading h2 { max-width:100%;font-size:clamp(50px,7vw,76px); }
+  #page-home .moment-feature { grid-template-columns:1fr; }
+  #page-home .moment-visual { width:100%; aspect-ratio:16/9; }
+  #page-home .moment-copy { padding:clamp(24px,4vw,42px); }
+  .page-intro { display:flex;flex-direction:column; padding:0!important; min-height:0!important; }
+  #page-video .page-intro::before,#page-tactics .page-intro::before,#page-guide .page-intro::before {
+    content:"";
+    position:relative;
+    display:block;
+    flex:0 0 auto;
+    inset:auto;
+    width:100%;height:auto;aspect-ratio:16/9;
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    filter:none;
+    transform:none!important;
+    z-index:0;
+  }
+  #page-video .page-intro::before { background-image:url('/assets/visuals/cover_tracking.webp'); }
+  #page-tactics .page-intro::before { background-image:url('/assets/visuals/cover_tactics.webp'); }
+  #page-guide .page-intro::before { background-image:url('/assets/visuals/scene_stadium.webp'); }
+  .page-intro > div { padding:clamp(20px,3.3vw,36px); }
+  .page-intro .page-count { position:absolute;top:12px;right:12px;z-index:2;background:rgba(6,12,8,.82);padding:5px 8px; }
+  .page-intro h1 { font-size:clamp(39px,6vw,68px)!important;max-width:none!important; }
+  .page-intro p { max-width:65ch; }
+  #page-video .two-col { grid-template-columns:1fr; }
+  #page-video .right-stack { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch; }
+  #page-tactics .tactic-main { grid-template-columns:1fr; }
+  #page-tactics .tactic-rail { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start; }
+  #page-tactics .tactic-rail .stat-panel { grid-column:1/-1; }
+  #page-tactics .tactic-toolbar { grid-template-columns:1fr 1.25fr; }
+  #page-tactics .tactic-toolbar .carrier-field { grid-column:1/-1; }
+}
+@media (max-width:680px) {
+  :root { --frame-gutter:16px; }
+  .site-header.sidebar { padding-inline:16px; }
+  .site-header .hardware-chip,.site-header .dataset-tile { display:none!important; }
+  .site-header .site-controls { margin-left:auto; }
+  .site-header .command-trigger { display:none; }
+  .brand { min-width:0; }
+  .topbar { height:38px; padding-inline:16px; }
+  .topbar-right { display:none; }
+  #page-home .cinema-hero { margin-inline:-16px!important; }
+  #page-home .cinema-hero-content { padding:22px 20px 18px!important; }
+  #page-home .cinema-hero h1 { font-size:clamp(43px,11.6vw,67px);letter-spacing:-2.2px;line-height:1.03; }
+  #page-home .cinema-hero h1 em {font-size:.89em;letter-spacing:-1.8px;}
+  #page-home .cinema-hero-content>p { font-size:15px;max-width:50ch; }
+  #page-home .hero-actions { display:grid;grid-template-columns:1fr;gap:10px; }
+  #page-home .hero-actions button { width:100%; }
+  #page-home .reel-index { grid-template-columns:1fr; }
+  #page-home .reel-index button { padding:15px 10px!important;min-height:65px; }
+  #page-home .reels-heading { display:block; }
+  #page-home .reels-heading h2 { font-size:clamp(40px,10.2vw,61px);line-height:1.05;letter-spacing:-2px; }
+  #page-home .reels-heading > p { max-width:58ch;margin-top:12px; }
+  #page-home .reel-layout { grid-template-columns:1fr; grid-template-rows:none; gap:14px; }
+  #page-home .reel-main,#page-home .reel-tactics,#page-home .reel-whatif { grid-column:1;grid-row:auto; }
+  #page-home .reel-main .reel-art { aspect-ratio:16/9; }
+  #page-home .reel-art { aspect-ratio:16/9; }
+  #page-home .reel-tile .reel-tile-copy,#page-home .reel-main .reel-tile-copy { padding:18px 18px 21px; }
+  #page-home .reel-tile-copy h3,#page-home .reel-main .reel-tile-copy h3 { font-size:clamp(29px,8vw,44px);letter-spacing:-1.2px;line-height:1.09; }
+  #page-home .reel-tile-copy p { font-size:13px;line-height:1.55; }
+  #page-home .moment-feature { display:block; }
+  #page-home .moment-visual {width:100%;height:auto;aspect-ratio:16/9;}
+  #page-home .moment-copy { padding:24px 20px; }
+  #page-home .moment-copy h2 { font-size:clamp(33px,9vw,50px); }
+  #page-home .reel-disclosure {grid-template-columns:1fr;gap:10px;}
+  #page-home .reel-disclosure .text-button {grid-column:auto;}
+  .page-intro { margin-bottom:17px; }
+  .page-intro > div { padding:20px 18px 24px; }
+  .page-intro h1 { font-size:clamp(34px,9vw,49px)!important;letter-spacing:-1.5px!important;line-height:1.06!important; }
+  .page-intro p { font-size:14px!important; }
+  #page-video .steps-bar { display:flex;flex-wrap:wrap;gap:8px;align-items:center; }
+  #page-video .right-stack { display:grid;grid-template-columns:1fr; }
+  #page-video .advanced-settings,#page-video .results-metrics { max-width:100%; }
+  #page-video .panel-head {flex-wrap:wrap;}
+  #page-tactics .tactic-toolbar {display:grid;grid-template-columns:1fr;gap:12px;}
+  #page-tactics .tactic-toolbar .carrier-field { grid-column:auto; }
+  #page-tactics .tactic-rail {grid-template-columns:1fr;}
+  #page-tactics .tactic-rail .stat-panel {grid-column:auto;}
+  #page-tactics .pitch-head {align-items:flex-start;}
+  #page-tactics .pitch-head,.pitch-footer {flex-direction:column;align-items:flex-start;gap:10px;}
+  #page-tactics .pitch-legend {flex-wrap:wrap;}
+  #page-tactics .pitch-view-switch {flex:0 0 auto;}
+  #page-tactics .pitch-stage-caption { pointer-events:none; }
+  #page-tactics .pitch-container {min-height:0;padding:5px;}
+  #page-tactics .pitch-container svg {max-width:100%;width:100%;height:auto;}
+  #page-tactics .pitch-container.broadcast-view svg {transform:rotateX(5deg) scale(.96);}
+  #page-tactics .option-row {grid-template-columns:22px minmax(0,1fr) 55px;gap:8px;padding:12px 5px;}
+  #page-tactics .option-bar-container {display:none;}
+  #page-tactics .option-score {font-size:16px;}
+  #page-tactics .options-panel .panel-head {flex-wrap:wrap;gap:9px;}
+  #page-tactics .options-panel .panel-head .pill {margin-left:0;}
+  #page-guide .guide-grid {display:grid;grid-template-columns:1fr;gap:0;}
+  #page-guide .glossary-grid {grid-template-columns:1fr;}
+  .footer {flex-wrap:wrap;gap:5px 9px;}
+  .footer-right {margin-left:0;width:100%;}
+}
+@media (max-width:370px) {
+  #page-home .cinema-hero h1 {font-size:43px;}
+  #page-home .hero-superline {letter-spacing:.2px;font-size:8px;}
+  .brand-wordmark {font-size:14px;}
+  .brand-wordmark small {font-size:7px;}
+  #page-tactics .option-reason {font-size:10px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #page-home .reel-tile img,#page-home .reel-tile:hover img,
+  #page-home .cinema-hero-art,.page-intro::before { transform:none!important;transition:none!important; }
+}
+/* Final visual audit corrections: old negative hero gutters and double intro artwork. */
+@media (min-width:1101px) {
+  #page-home .cinema-hero { margin-left:0!important;margin-right:0!important;width:100%;max-width:100%; }
+}
+#page-home .reel-tile-copy h3 br { display:initial; }
+#page-home .reel-layout .reel-tile-copy h3 { overflow-wrap:normal; }
+/* Scroll-reveal opacity was making real content look faded or missing on load. */
+#page-home .reveal-ready { opacity:1!important; transform:none!important; }
+#page-home .moment-feature { grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); }
+#page-home .moment-visual { overflow:hidden;z-index:0; }
+#page-home .moment-visual img {position:relative;z-index:0;}
+#page-home .moment-copy {position:relative;z-index:1;background:#0c1510;}
+@media (max-width:1100px) {
+  #page-home .moment-feature {grid-template-columns:1fr;}
+  #page-video .page-intro,#page-tactics .page-intro,#page-guide .page-intro {
+    background:#0c130f!important;
+    background-image:none!important;
+  }
+  .page-intro > div {position:relative;z-index:1;}
+}
+/* Desktop intro photographs also use whole-frame composition on the right. */
+@media (min-width:1101px) {
+  #page-video .page-intro::before,
+  #page-tactics .page-intro::before,
+  #page-guide .page-intro::before {
+    background-color:#0b130d;
+    background-size:100% 100%, auto 100%;
+    background-repeat:no-repeat,no-repeat;
+    background-position:center,right center;
+    transform:none!important;
+    filter:none;
+  }
+  #page-video .page-intro::before {
+    background-image:linear-gradient(90deg,#0b130d 0%,#0b130d 38%,rgba(11,19,13,.88) 54%,rgba(11,19,13,.06) 100%),url('/assets/visuals/cover_tracking.webp');
+  }
+  #page-tactics .page-intro::before {
+    background-image:linear-gradient(90deg,#0b130d 0%,#0b130d 38%,rgba(11,19,13,.88) 54%,rgba(11,19,13,.06) 100%),url('/assets/visuals/cover_tactics.webp');
+  }
+  #page-guide .page-intro::before {
+    background-image:linear-gradient(90deg,#0b130d 0%,#0b130d 38%,rgba(11,19,13,.88) 54%,rgba(11,19,13,.06) 100%),url('/assets/visuals/scene_stadium.webp');
+  }
+}

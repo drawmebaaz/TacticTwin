@@ -1,0 +1,7 @@
+{
+  "description": "REPLACE image_points with pixel positions of four visible pitch landmarks in your OWN FIXED-camera footage. Example coordinates are illustrative, not universal.",
+  "pitch_length_m": 105,
+  "pitch_width_m": 68,
+  "image_points": [[200, 200], [1100, 200], [1200, 650], [100, 650]],
+  "pitch_points_m": [[-52.5, 34], [52.5, 34], [52.5, -34], [-52.5, -34]]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TacticTwin · Football intelligence</title>
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff402f' d='M7 6H40L37 13H28L19 35H11L20 13H4ZM2 17H13L10 24H0Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/studio/studio.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip navigation</a>
+<header>
+<a class="brand" href="#home" aria-label="TacticTwin home"><svg viewBox="0 0 52 36" aria-hidden="true"><path fill="currentColor" d="M8 2h44l-3 8H32l-9 24H13l9-24H5zm-5 12h13l-3 8H0zm32 0h12l-3 8h-3l-4 12h-9z"/></svg><b>TACTICTWIN</b></a>
+<nav id="menu"><a href="#home">Home</a><a href="#studio">Film Room</a><a href="#analyze">Analyze</a><a href="#saved">Saved</a></nav>
+<div class="tools"><button id="audio" aria-label="Turn stadium sound on" aria-pressed="false" title="Stadium sound"><i data-i="mute"></i></button>
+<button class="how" id="guide"><i data-i="help"></i><span>How it works</span></button>
+<button id="mobile" aria-controls="menu" aria-label="Navigation" aria-expanded="false"><i data-i="menu"></i></button></div>
+</header>
+<main id="content">
+<section id="home">
+<div class="hero">
+<div class="photo"><img id="heroArt" fetchpriority="high" width="1942" height="809" src="/studio/media/hero.webp" alt="Number ten turns under the floodlights in the rain"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="heroCopy">
+<div class="kicker"><span class="slashes" aria-hidden="true"></span><span id="eyebrow">Football intelligence</span></div>
+<h1 id="headline">Rewrite<br><em>the game.</em></h1>
+<p id="strap">Step inside a match, choose a pass and see how the game could have unfolded.</p>
+<div class="actions">
+<button class="primary" id="enter"><i data-i="play"></i>Enter Film Room</button>
+<a class="ghost" href="#analyze"><i data-i="upload"></i>Analyze footage</a>
+</div>
+</div>
+<div class="slider"><b id="slideNo">01</b><span class="line"><span></span></span><span>04</span>
+<button class="round" aria-label="Previous feature" id="prev"><i data-i="left"></i></button>
+<button class="round" aria-label="Next feature" id="next"><i data-i="right"></i></button></div>
+</div>
+<section class="catalog wrap"><div class="sectionTitle"><h2>Match scenarios</h2>
+<button id="filter">All scenarios<i data-i="down"></i></button>
+<div class="popover" id="filters" hidden></div></div>
+<div class="cards" id="cards"></div>
+</section>
+</section>
+<section id="studio" class="pad" hidden>
+<div class="titleRow"><div><div class="kicker"><span class="slashes"></span><span id="source">Scenario</span></div><h1 id="playTitle">Film Room</h1></div>
+<div class="flex"><button class="ghost compact" id="save"><i data-i="bookmark"></i>Save play</button><button id="pickFrame" class="ghost compact" aria-label="Choose a scenario or dataset"><i data-i="film"></i>Switch</button></div>
+</div>
+<div id="tracking" hidden>
+<div class="flex"><label for="frameRange" id="frameCount">Frame</label><input type="range" min="0" value="0" id="frameRange"><label for="holder">Carrier</label><select id="holder"></select></div>
+<div id="moments"></div>
+</div>
+<div class="workspace">
+<div class="leftPane">
+<div class="screen"><div id="pitch">
+<canvas id="field" aria-label="Interactive pass replay"></canvas>
+<canvas id="ink" aria-label="Select a teammate or drag a player. Controls also available below."></canvas>
+<div class="camera group" id="cameras"><button data-cam="broadcast" aria-pressed="true">Broadcast</button><button data-cam="follow">Follow</button><button data-cam="map">Tactical</button></div>
+<button id="expand" class="square" aria-label="Expand pitch"><i data-i="expand"></i></button>
+<div id="verdict" role="status"></div>
+</div>
+<div class="transport">
+<button id="replay" class="primary" aria-label="Play pass"><i data-i="play"></i></button>
+<button class="iconBtn" id="reset" aria-label="Return to start"><i data-i="reset"></i></button>
+<input type="range" aria-label="Scrub pass" id="scrub" value="0" min="0" max="1000">
+<output id="time">0.00 s</output>
+<select aria-label="Playback speed" id="speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select>
+</div>
+</div><p class="help" id="tip">Select a teammate or drag a player to reposition them. Press Space to play.</p>
+<div class="report" id="analysis">
+<div class="sectionTitle"><h2>Pass comparison</h2><div class="flex"><button id="clip"><i data-i="film"></i>Save video</button><button id="export"><i data-i="download"></i>Export play</button></div></div>
+<div id="results"></div>
+<p class="help" id="explain"></p>
+</div>
+</div>
+<aside class="control">
+<figure id="reference" hidden><video muted playsinline preload="metadata" id="refVideo"></video><figcaption>Source frame · Tracked footage</figcaption></figure>
+<h2>Make the call</h2><p id="brief"></p>
+<div class="flex between"><label for="target">Pass to</label><select id="target"></select></div>
+<div id="targets" class="group"></div>
+<div class="divider"></div>
+<label for="pace">Ball speed <output id="paceLabel"></output></label><input type="range" id="pace" min="12" max="28" step="1" value="18">
+<label for="lead">Lead the runner <output id="leadLabel"></output></label><input type="range" id="lead" min="0" max="160" step="10" value="100">
+<div class="group" id="kind"><button data-kind="ground">Ground</button><button data-kind="chip">Lofted</button></div>
+<div class="flex between"><label for="policy">Defence</label>
+<select id="policy"><option value="cover">Cut lanes</option><option value="hold">Keep moving</option><option value="press">Press carrier</option></select></div>
+<div class="actions"><button id="run" class="primary"><i data-i="play"></i>Play pass</button>
+<button id="pin" class="ghost"><i data-i="pin"></i>Pin A</button></div>
+<div class="between flex"><button id="restore" class="textBtn"><i data-i="reset"></i>Reset play</button><button class="textBtn" id="tune"><i data-i="route"></i>Find a pass</button></div>
+</aside>
+</div>
+</section>
+<section id="analyze" class="pad" hidden>
+<div class="titleRow"><div><div class="kicker"><span class="slashes"></span>Video analysis</div><h1>Match footage</h1></div>
+<button class="ghost compact" id="importOpen"><i data-i="film"></i>Open tracking data</button></div>
+<div class="workspace" id="uploadPanel">
+<div class="leftPane">
+<label class="drop" id="drop"><input type="file" id="videoFile" accept=".mp4,.avi,.mkv,.m4v,.mov">
+<span class="round"><i data-i="upload"></i></span><strong>Drop a match clip here</strong>
+<span>MP4, MOV, AVI, MKV or M4V · Up to 600 MB</span><span class="primary">Choose footage</span>
+</label>
+<div id="preview" hidden><video id="footage" controls playsinline muted></video><div class="flex between"><strong id="fileName"></strong><button class="textBtn" id="change">Replace clip</button></div></div>
+<div id="status" hidden role="status"><div class="flex between"><strong id="stage"></strong><span id="pct"></span></div><progress value="0" max="100" id="progress"></progress><p id="statusText"></p></div>
+<div id="artifacts" hidden><video id="processed" playsinline controls></video><div class="flex" id="downloads"></div><p id="warnings"></p></div>
+<div class="report" id="past" hidden><h2>Recent analyses</h2><div id="jobs"></div></div>
+</div>
+<aside class="control settings"><h2>Tracking settings</h2><p id="deviceNote">Start with a short clip from a wide camera angle.</p>
+<label for="device">Processor</label><select id="device"><option value="auto">Automatic</option><option value="cpu">CPU</option><option value="gpu">NVIDIA GPU</option></select>
+<label for="model">Detector</label><select id="model"><option value="yolo11n.pt">YOLO11 Nano</option><option value="yolo11s.pt">YOLO11 Small</option></select>
+<label for="profile">Processing</label><select id="profile"><option value="balanced">Balanced</option><option value="quality">Full quality</option><option value="fast">Fast preview</option></select>
+<label for="frames">Frame limit</label><input id="frames" type="number" min="1" max="30000" value="240">
+<details><summary>Fixed-camera calibration</summary><p>Map known landmarks to enable pitch coordinates. Leave off for a camera that pans or zooms.</p>
+<button class="ghost compact" id="mark" disabled><i data-i="route"></i>Mark four corners</button>
+<label for="mapFile">Or use a landmarks JSON file</label><input type="file" id="mapFile" accept=".json">
+<label for="team">Darker jersey cluster</label><select id="team"><option value="home">Home</option><option value="away">Away</option></select>
+<label for="direction">Home attacks</label><select id="direction"><option value="1">Right</option><option value="-1">Left</option></select>
+<label class="check"><input id="confirm" type="checkbox">I verified the mapping and team colours.</label></details>
+<button id="send" class="primary" disabled><i data-i="play"></i>Analyze clip</button>
+<p>Footage stays on your computer. The first run may download detector weights. Clips without calibration produce a video and CSV only.</p>
+</aside>
+</div>
+</section>
+<section id="saved" class="pad" hidden><div class="titleRow"><div><div class="kicker"><span class="slashes"></span>On this device</div><h1>Saved plays</h1></div><button class="ghost compact" id="restoreFile"><i data-i="upload"></i>Load play</button></div><p>Bookmarks and saved comparisons in this browser. Export a play in the Film Room to open it on another device.</p><div class="cards" id="collection"></div></section>
+</main>
+<footer class="wrap">Made with <span role="img" aria-label="heart">❤️</span> by <strong>Sourabh</strong></footer>
+<dialog id="switcher"><div class="sectionTitle"><h2>Choose a moment</h2><button class="close" aria-label="Close"><i data-i="close"></i></button></div><div id="sources"></div><div id="datasets"></div>
+<div class="flex"><button class="ghost compact" id="import"><i data-i="upload"></i>Import JSONL</button><button class="ghost compact" id="loadPlay"><i data-i="film"></i>Load play</button></div><p id="importNote"></p></dialog>
+<input type="file" hidden accept=".jsonl" id="states"><input type="file" hidden accept=".json" id="playFile">
+<dialog id="recording"><h2>Recording the replay</h2><p>Keep this window open and the same size while the passes play at half speed.</p><progress id="clipProgress" value="0" max="1"></progress><button id="stopCapture" class="textBtn">Cancel</button></dialog>
+<dialog id="calibrate"><div class="sectionTitle"><h2>Match the corners</h2><button class="close" aria-label="Close"><i data-i="close"></i></button></div>
+<div class="flex between"><label for="zone">Reference area</label><select id="zone"><option value="field">Whole pitch</option><option value="left">Left penalty area</option><option value="right">Right penalty area</option></select></div>
+<p id="pointHelp"></p><canvas id="calFrame" aria-label="Select four visible corners"></canvas>
+<div class="flex between"><button id="undoPoint" class="textBtn"><i data-i="reset"></i>Undo point</button><button id="applyMap" class="primary compact">Use these landmarks</button></div>
+<p>Use only a stationary, side-on view of a standard 105 × 68 m pitch. Start at the upper left of the chosen area and go clockwise.</p></dialog>
+<dialog id="scan"><div class="sectionTitle"><h2>Find a pass</h2><button class="close" aria-label="Close"><i data-i="close"></i></button></div>
+<p>Pick a cell to replay it against the pinned route. Columns show ball speed in m/s. Each cell counts receptions in 32 simulations.</p>
+<div id="matrix"></div><p id="scanNote" aria-live="polite"></p><button class="primary" id="suggest"></button>
+</dialog>
+<dialog id="instructions"><div class="sectionTitle"><h2>How it works</h2><button class="close" aria-label="Close"><i data-i="close"></i></button></div>
+<h3>01 &nbsp; Pick the moment</h3><p>Start with one of four staged scenarios or use calibrated tracking data. Tap a teammate, adjust the pass and press play. Drag a player on the pitch to change the starting shape.</p>
+<h3>02 &nbsp; Play both passes</h3><p>Pin A to keep the first route in gold. Pick a different receiver or change the speed. Both balls now leave at the same instant. Slow the replay or scrub to the interception.</p>
+<h3>03 &nbsp; Read the numbers</h3><p>The Film Room uses a rule-based simulation. Each pass faces the same 32 variations in aim, speed, reaction and reach. Counts show how often the ball arrived in those simulations. They do not predict real success rates. Find a pass favours forward progress and repeatable receptions. With eleven opponents visible, an orange line flags a potential offside position in open play. Check the footage to confirm.</p>
+<h3>04 &nbsp; Bring your own footage</h3><p>Use Analyze for local tracking. For the Film Room, import centred tracking JSONL or supply verified landmarks from a fixed camera. Check ball carrier and team identities. The first 3,500 frames are available.</p>
+<a id="classic" class="textBtn" href="/classic#tactics">Open classic tools <i data-i="arrow"></i></a></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/studio/main.mjs"></script>
+</body></html>

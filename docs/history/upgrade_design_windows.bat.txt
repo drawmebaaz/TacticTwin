@@ -1,0 +1,18 @@
+@echo off
+cd /d "%~dp0"
+if not exist .venv\Scripts\python.exe (
+  echo No existing .venv found in this folder.
+  echo Use the complete ZIP and run setup_windows.bat if this is a fresh installation.
+  pause
+  exit /b 1
+)
+.venv\Scripts\python.exe -c "from webapp.server import app; from pathlib import Path; p=Path('webapp/static/styles.css'); assert p.is_file(); assert 'home-masthead' in p.read_text(encoding='utf-8'); print('TacticTwin v0.7 Film Room website is ready.')"
+if errorlevel 1 (
+  echo The upgrade could not be verified. Check where you extracted the patch.
+  pause
+  exit /b 1
+)
+echo.
+echo Your existing Python environment and CUDA/PyTorch packages are unchanged.
+echo Run .\launch_windows.bat to open the redesigned website.
+pause

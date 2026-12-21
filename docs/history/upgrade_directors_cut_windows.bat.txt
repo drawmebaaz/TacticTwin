@@ -1,0 +1,35 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+echo.
+echo ===========================================
+echo      TACTICTWIN v0.9 - DIRECTOR'S CUT
+echo ===========================================
+echo.
+if not exist "webapp\static\directors-cut.css" (
+  echo ERROR: UI files are missing. Extract the patch into your existing TacticTwin folder.
+  pause
+  exit /b 1
+)
+if not exist "webapp\static\visuals\hero_night.webp" (
+  echo ERROR: Cinematic image is missing. Re-extract the complete patch.
+  pause
+  exit /b 1
+)
+if not exist ".venv\Scripts\python.exe" (
+  echo ERROR: Could not find your original .venv.
+  echo Make sure this folder also contains launch_windows.bat and your working .venv directory.
+  echo If doing a clean install instead, run setup_windows.bat.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" -c "from webapp.server import app; print('Website backend: OK')"
+if errorlevel 1 (
+  echo ERROR: Existing environment could not import the website backend.
+  pause
+  exit /b 1
+)
+echo.
+echo UI upgrade installed. Run .\launch_windows.bat
+echo If you see the old site, press Ctrl+F5 in the browser.
+exit /b 0

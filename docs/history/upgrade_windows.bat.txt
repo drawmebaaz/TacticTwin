@@ -1,0 +1,14 @@
+@echo off
+cd /d "%~dp0"
+if not exist .venv\Scripts\python.exe (
+ echo Existing .venv not found. Run setup_windows.bat for fresh installation.
+ pause
+ exit /b 1
+)
+.venv\Scripts\python.exe -m pip install -e ".[app,vision,test]"
+if errorlevel 1 (
+ echo Dependency install failed. Check your network connection and Python version.
+ pause
+ exit /b 1
+)
+echo Upgrade installed. Start with .\launch_windows.bat

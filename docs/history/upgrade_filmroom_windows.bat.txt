@@ -1,0 +1,8 @@
+@echo off
+cd /d "%~dp0"
+if not exist .venv\Scripts\python.exe (
+ echo Existing Python environment not found. Run setup_windows.bat once.
+ exit /b 1
+)
+echo The Filmroom UI patch is installed. No dependency changes needed.
+exit /b 0

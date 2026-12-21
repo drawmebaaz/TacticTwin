@@ -1,0 +1,19 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+  echo Python environment missing. Run setup_windows.bat once.
+  exit /b 1
+)
+echo Checking existing packages. No reinstall needed when dependencies are present.
+.venv\Scripts\python.exe -c "import cv2, numpy, streamlit, ultralytics, imageio_ffmpeg, PIL; print('All TacticTwin v0.4 dependencies found.')"
+if errorlevel 1 (
+  echo Some packages are missing. Installing only required Python project dependencies.
+  .venv\Scripts\python.exe -m pip install -e ".[app,vision]"
+  if errorlevel 1 exit /b 1
+)
+echo.
+echo Optimized TacticTwin v0.4 is ready.
+echo Run check_gpu_windows.bat to verify NVIDIA CUDA acceleration.
+echo Run launch_windows.bat to start the app.
+endlocal

@@ -1,0 +1,184 @@
+/* TacticTwin v1.7 — focused header & hero layout correction.
+ * Loaded last to override legacy vertical nav margins and fixed hero heights.
+ * No model settings or inference logic changed. */
+
+/* Center the entire lockup on the navbar baseline. The original .brand had
+   margin-bottom:55px from the legacy vertical sidebar layout. */
+.site-header.sidebar .brand {
+  margin:0 !important;
+  padding:0 !important;
+  align-self:center;
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  height:auto;
+  line-height:1;
+  transform:translateY(2px); /* optical centering for caps + subtitle */
+}
+.site-header.sidebar .brand-symbol { flex:0 0 auto; }
+.site-header.sidebar .brand-wordmark {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  line-height:1.05;
+  margin:0;
+  padding:0;
+  height:auto;
+}
+.site-header.sidebar .brand-wordmark small { margin-top:5px;line-height:1.15; }
+
+/* The dataset still exists in the Tactics page, but is not repeated in header. */
+.site-header .site-controls .dataset-tile,
+.site-header .dataset-tile[hidden] { display:none !important; }
+.site-header .site-controls { margin-left:auto; }
+
+/* Keep the hero and its CTAs in ordinary document flow. At laptop zoom levels,
+   fixed hero height could let actions collide with the chapter navigation. */
+#page-home .cinema-hero {
+  box-sizing:border-box;
+  height:auto;
+  min-height:clamp(630px,70vh,790px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  overflow:hidden;
+}
+#page-home .cinema-hero-content {
+  box-sizing:border-box;
+  width:min(100%,760px);
+  min-width:0;
+  max-width:min(55%,690px);
+  padding-top:clamp(82px,7vw,118px);
+  padding-bottom:140px;
+}
+#page-home .hero-actions {
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:14px;
+  width:100%;
+  position:relative;
+  z-index:3;
+  margin:0;
+}
+#page-home .hero-actions .button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:52px;
+  min-width:0;
+  width:auto;
+  margin:0;
+  padding:15px 22px;
+  white-space:normal;
+  text-align:center;
+  line-height:1.25;
+  font-family:var(--editorial-text,Arial,sans-serif);
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.02em;
+  position:relative;
+  isolation:isolate;
+  text-shadow:none;
+}
+#page-home .hero-actions .hero-cta,
+#page-home .hero-actions .hero-cta:link,
+#page-home .hero-actions .hero-cta:visited {
+  color:#10190b !important;
+  -webkit-text-fill-color:#10190b;
+  background:#d9f57a !important;
+  border-color:#d9f57a !important;
+}
+#page-home .hero-actions .hero-cta svg,
+#page-home .hero-actions .hero-cta svg * {
+  color:#10190b !important;
+  stroke:#10190b !important;
+}
+#page-home .hero-actions .hero-cta:hover:not(:disabled),
+#page-home .hero-actions .hero-cta:focus-visible {
+  color:#080e06 !important;
+  -webkit-text-fill-color:#080e06;
+  background:#edffa1 !important;
+  border-color:#edffa1 !important;
+}
+#page-home .hero-actions .hero-secondary {
+  color:#f3f8ed !important;
+  -webkit-text-fill-color:#f3f8ed;
+  background:rgba(7,13,8,.85) !important;
+  border:1px solid rgba(240,249,234,.58) !important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);
+}
+#page-home .hero-actions .hero-secondary svg,
+#page-home .hero-actions .hero-secondary svg * {color:#f3f8ed !important;stroke:#f3f8ed !important}
+#page-home .hero-actions .hero-secondary:hover:not(:disabled),
+#page-home .hero-actions .hero-secondary:focus-visible {background:#1c2b1a !important;border-color:#d9f57a !important}
+#page-home .hero-actions .button:focus-visible {outline:3px solid #fff;outline-offset:3px}
+#page-home .hero-footnote {position:relative;margin-top:22px;z-index:2}
+#page-home .hero-bottom { pointer-events:none;z-index:2; }
+#page-home .reel-index {
+  position:relative;
+  z-index:1;
+  clear:both;
+  margin-top:0;
+  overflow:visible;
+  background:#090d0a;
+}
+#page-home .showcase-reels {clear:both;}
+
+/* Images stay fully framed on tablet/phone; content and actions have their
+   own space rather than sharing a fixed-height photographic container. */
+@media (max-width:1100px) {
+  #page-home .cinema-hero {
+    height:auto !important;
+    min-height:0 !important;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+  #page-home .cinema-hero-content {
+    max-width:none !important;
+    width:100%;
+    padding-bottom:28px !important;
+    padding-top:clamp(22px,3vw,36px) !important;
+    transform:none !important;
+  }
+  #page-home .hero-bottom {
+    position:static !important;
+    left:auto;right:auto;bottom:auto;
+    margin:0;
+    padding-top:12px !important;
+    padding-bottom:20px !important;
+  }
+  #page-home .hero-actions {gap:12px;}
+  #page-home .reel-index {margin-top:0;}
+}
+@media (max-width:680px) {
+  .site-header.sidebar .brand {gap:9px;transform:translateY(2px)}
+  .site-header.sidebar .brand-wordmark {line-height:1.06;}
+  #page-home .cinema-hero-content {
+    padding:22px 20px 20px !important;
+  }
+  #page-home .hero-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    width:100%;
+  }
+  #page-home .hero-actions .button {
+    width:100%;
+    min-height:51px;
+    padding:14px 16px;
+    font-size:13px;
+  }
+  #page-home .hero-footnote {margin-top:18px;margin-bottom:0;flex-wrap:wrap;}
+  #page-home .hero-bottom {padding:12px 20px 22px !important;}
+  #page-home .reel-index {margin-top:0;padding-top:4px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #page-home .hero-actions .button {transition:none;transform:none !important}
+}

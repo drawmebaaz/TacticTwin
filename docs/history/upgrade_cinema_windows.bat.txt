@@ -1,0 +1,17 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+echo.
+echo   TacticTwin v0.8 - Cinema UI upgrade
+if not exist "webapp\static\cinema.css" (
+  echo ERROR: cinema.css not found. Extract the patch into your TacticTwin project folder.
+  exit /b 1
+)
+if not exist ".venv\Scripts\python.exe" (
+  echo Your existing .venv is not present. For a fresh installation, run setup_windows.bat.
+  exit /b 1
+)
+echo UI assets are installed. No PyTorch or model reinstall required.
+echo Run: .\launch_windows.bat
+echo If the browser shows the old style, press Ctrl+F5 for a hard refresh.
+endlocal
