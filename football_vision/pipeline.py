@@ -4,6 +4,7 @@ import csv
 import json
 import logging
 import time
+from itertools import islice
 from pathlib import Path
 import cv2
 import numpy as np
@@ -62,6 +63,29 @@ def unpack_results(result,mapping):
             output.append(Detection(int(tid) if tid>=0 else -100000-j,kind,tuple(map(float,box)),float(score)))
     return output
 
+def _tracked_frames(reader, model, track_args, batch_size, timings):
+    """Feed consecutive images to one persistent tracker, including a short tail."""
+    frames = iter(reader)
+    while True:
+        started = time.perf_counter()
+        batch = list(islice(frames, batch_size))
+        timings['decode_wait_s'] += time.perf_counter() - started
+        if not batch:
+            return
+        started = time.perf_counter()
+        images = [item[0] for item in batch]
+        if len(images) == 1:
+            results = model.track(images[0], **track_args)
+        else:
+            # An image list uses one tracker in order, unlike independent streams.
+            results = model.track(images, batch=len(images), **track_args)
+        timings['infer_s'] += time.perf_counter() - started
+        yield from zip(batch, results, strict=True)
+        # The background reader's end sentinel can be consumed only once.
+        if len(batch) < batch_size:
+            return
+
+
 def analyze(args, model=None, progress=None):
     started=time.perf_counter()
     if model is None:
@@ -86,6 +110,9 @@ def analyze(args, model=None, progress=None):
         camera_scale=float(getattr(args,'camera_scale',1.0))
         camera_interval=int(getattr(args,'camera_interval',1))
         prefetch_frames=int(getattr(args,'prefetch_frames',2))
+        batch_size=int(getattr(args,'inference_batch',1))
+        if not 1 <= batch_size <= 4:
+            raise ValueError('inference_batch must be in [1,4]')
         if not (0<camera_scale<=1) or camera_interval<1:
             raise ValueError('Camera scale must be in (0,1], interval >=1')
         if not 0<=prefetch_frames<=8:
@@ -120,7 +147,16 @@ def analyze(args, model=None, progress=None):
     total_frames=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     if args.max_frames:
         total_frames=min(total_frames,args.max_frames) if total_frames>0 else args.max_frames
-    reader=VideoFrameReader(cap,max_frames=args.max_frames,prefetch=prefetch_frames)
+    def prepare_frame(frame):
+        # Optical flow only needs consecutive decoded images. Keep it on the
+        # ordered reader and snapshot the offset before it advances again.
+        started_camera = time.perf_counter()
+        shift = camera.update(frame)
+        timings['camera_s'] += time.perf_counter() - started_camera
+        return frame, shift, camera.cumulative.copy()
+
+    reader=VideoFrameReader(cap,max_frames=args.max_frames,prefetch=prefetch_frames,
+                            prepare=prepare_frame)
     track_args=dict(persist=True,verbose=False,conf=args.conf,iou=args.iou,
                     imgsz=args.imgsz,device=args.device,tracker=args.tracker)
     if getattr(args,'filter_classes',False):track_args['classes']=relevant_classes
@@ -129,14 +165,7 @@ def analyze(args, model=None, progress=None):
         with stats_path.open('w',newline='',encoding='utf-8') as fh:
             csvwriter=csv.writer(fh)
             csvwriter.writerow(['frame','time_s','track_id','role','team','confidence','x1','y1','x2','y2','pitch_x_m','pitch_y_m','speed','distance','units','has_ball'])
-            last_end=time.perf_counter()
-            for frame in reader:
-                timings['decode_wait_s']+=time.perf_counter()-last_end
-                # Frames remain in exact original order. Background decoding
-                # can overlap GPU inference; no model batching or frame skip.
-                start_infer=time.perf_counter()
-                result=model.track(frame,**track_args)[0]
-                timings['infer_s']+=time.perf_counter()-start_infer
+            for (frame, shift, offset), result in _tracked_frames(reader, model, track_args, batch_size, timings):
                 detected=unpack_results(result,mapping)
                 players=[p for p in detected if p.kind=='player']
                 refs=[p for p in detected if p.kind=='referee']
@@ -144,9 +173,6 @@ def analyze(args, model=None, progress=None):
                 start_team=time.perf_counter()
                 teams.observe(frame,players)
                 timings['team_s']+=time.perf_counter()-start_team
-                start_camera=time.perf_counter()
-                shift=camera.update(frame)
-                timings['camera_s']+=time.perf_counter()-start_camera
                 start_projection=time.perf_counter()
                 projected={}
                 if pitch.H is not None:
@@ -154,7 +180,7 @@ def analyze(args, model=None, progress=None):
                     coords=[p.center() if p.kind=='ball' else p.foot() for p in objects]
                     projected={id(p):pos for p,pos in zip(objects,pitch.project_many(coords))}
                 movement.update([p for p in players if p.track_id>=0],frame_index,pitch,
-                                camera.cumulative,projected_positions=projected)
+                                offset,projected_positions=projected)
                 timings['projection_s']+=time.perf_counter()-start_projection
                 ball=max(balls,key=lambda d:d.confidence) if balls else None
                 possession.update(players,ball)
@@ -171,7 +197,6 @@ def analyze(args, model=None, progress=None):
                     csvwriter.writerow([frame_index,round(frame_index/fps,3),p.track_id,p.kind,p.team,round(p.confidence,4),round(x1,1),round(y1,1),round(x2,1),round(y2,1),*([round(v,3) for v in point] if point is not None else ['','']),round(movement.speed[p.track_id],3) if p.kind=='player' else '',round(movement.distance[p.track_id],3) if p.kind=='player' else '','m/s & m' if pitch.H is not None else 'px/s & px',int(p.track_id==possession.owner and p.kind=='player')])
                 timings['csv_s']+=time.perf_counter()-start_csv
                 frame_index+=1
-                last_end=time.perf_counter()
                 if progress is not None and (frame_index==1 or frame_index%10==0 or frame_index==total_frames):
                     progress(frame_index,total_frames)
                 if frame_index%100==0:LOG.info('Processed %d frames (%.1f sec)',frame_index,frame_index/fps)
@@ -188,6 +213,7 @@ def analyze(args, model=None, progress=None):
             timings['finalize_s']+=time.perf_counter()-start_finalize
         if args.preview:cv2.destroyAllWindows()
     summary={'processing_wall_s':round(time.perf_counter()-started,3),'effective_fps':round(frame_index/max(time.perf_counter()-started,1e-6),2),'stages_s':{k:round(v,3) for k,v in timings.items()},'browser_ready':writer.browser_ready,'decoder_prefetch_frames':prefetch_frames,'encoder_queue_frames':encoder_queue,'frames':frame_index,'fps':fps,'input':source,'output':str(output),'csv':str(stats_path),'calibrated':pitch.H is not None,'speed_units':'m/s' if pitch.H is not None else 'px/s','distance_units':'m' if pitch.H is not None else 'px','possession_team_frames':possession.counts.tolist(),'possession_unknown_frames':possession.unknown,'possession_percent_known_frames':possession.percentages(),'distances_by_track':{str(k):round(v,2) for k,v in movement.distance.items()},'warning':'Possession is a proximity estimate, not ground truth. Fixed-camera calibration required for metre measurements; moving broadcasts need per-frame pitch registration.'}
+    summary['inference_batch'] = batch_size
     summary_path.write_text(json.dumps(summary,indent=2),encoding='utf-8')
     LOG.info('Done: %s, %s, %s',output,stats_path,summary_path)
     return summary

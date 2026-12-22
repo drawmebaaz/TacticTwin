@@ -48,6 +48,8 @@ The server uses the local files in webapp/studio directly. Node is optional and 
 5. Choose **Open in Film Room** on a usable calibrated run. Select a frame, inspect its source image and correct the ball carrier if necessary. The chips above the pitch jump to nearby-defender situations. Frames without two teammates cannot support a pass. Small ball errors, missing players and camera motion can invalidate the analysis.
 6. You can also import centred JSONL directly via **Film Room → Switch**. Try data/demo/states.jsonl. A JSONL upload is limited to 40 MB and the viewer indexes up to 3,500 frames. Uploaded tracking files are registered for the current session. Completed video jobs with valid manifests are restored at startup.
 
+In the web app, Balanced and Fast on CPU process up to four consecutive frames together. Tracking still runs in order on every frame. Balanced keeps the 640-pixel detector setting. Full quality uses one image at a time if you need to compare small numerical differences. Camera motion runs alongside detection, so the individual stage times can overlap.
+
 ## Meaning of the results
 
 The four featured scenarios are scripted. Every studio replay starts at the selected carrier. The engine integrates player movement at 40 Hz and interpolates the display. It models reaction delay, limited acceleration, rolling drag, a simplified lofted arc, reach and pitch boundaries. It stops at an interception, a reception, a loose ball or the six-second horizon. A pinned comparison shows both balls. The fully animated team represents the selected branch.

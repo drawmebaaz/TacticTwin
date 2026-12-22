@@ -1,5 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import * as T from '../webapp/studio/lib/three.js'
+import { Stadium } from '../webapp/studio/stadium.mjs'
 import {
   fixture,
   simulate,
@@ -11,6 +13,36 @@ import {
   player,
 } from '../webapp/studio/engine.mjs'
 const params = { ...defaults, target: '9' }
+
+test('Near-side seats and boards never block play, but remain visible from the pitch', () => {
+  // Exercise the actual mesh orientations and materials without a WebGL context.
+  const stadium = Object.assign(Object.create(Stadium.prototype), { scene: new T.Scene() })
+  const original = globalThis.document
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {}, strokeRect() {} }) }) }
+    stadium.build(fixture(0), {}, {})
+  } finally {
+    if (original === undefined) delete globalThis.document
+    else globalThis.document = original
+  }
+  stadium.field.updateMatrixWorld()
+  for (const axis of ['x', 'z']) {
+    const edge = (axis === 'x' ? fixture(0).pitch_length : fixture(0).pitch_width) / 2
+    for (const sign of [-1, 1]) {
+      for (const height of [0.55, 11]) {
+        const inside = new T.Vector3(12, height, 12)
+        inside[axis] = sign * (edge - 3)
+        const outside = inside.clone()
+        outside[axis] = sign * (edge + 25)
+        const direction = outside.clone().sub(inside).normalize()
+        const outward = new T.Raycaster(inside, direction, 0, 28)
+        assert.ok(outward.intersectObject(stadium.field).length > 0)
+        const inward = new T.Raycaster(outside, direction.clone().negate(), 0, 28)
+        assert.equal(inward.intersectObject(stadium.field).length, 0)
+      }
+    }
+  }
+})
 
 test('Each scenario has two complete teams and a legal target', () => {
   for (let i = 0; i < 4; i++) {

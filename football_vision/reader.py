@@ -13,8 +13,9 @@ _END = object()
 
 
 class VideoFrameReader:
-    def __init__(self, capture, max_frames=None, prefetch=0):
+    def __init__(self, capture, max_frames=None, prefetch=0, prepare=None):
         self.capture = capture
+        self.prepare = prepare
         self.limit = int(max_frames) if max_frames else None
         self.prefetch = max(0, int(prefetch))
         self.count = 0
@@ -41,7 +42,7 @@ class VideoFrameReader:
                 ok, frame = self.capture.read()
                 if not ok:
                     break
-                self._put(frame)
+                self._put(self.prepare(frame) if self.prepare else frame)
                 n += 1
         except Exception as exc:
             self._exception = exc
@@ -58,11 +59,13 @@ class VideoFrameReader:
             ok, frame = self.capture.read()
             if not ok:
                 raise StopIteration
+            if self.prepare:
+                frame = self.prepare(frame)
         else:
             frame = self._queue.get()
             if frame is _END:
                 if self._exception is not None:
-                    raise RuntimeError('Background video decode failed') from self._exception
+                    raise RuntimeError('Background video decode or preparation failed') from self._exception
                 raise StopIteration
         self.count += 1
         return frame

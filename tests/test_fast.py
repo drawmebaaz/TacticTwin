@@ -83,6 +83,36 @@ def make_video(tmp_path,frames=5):
     return filename
 
 
+@pytest.mark.parametrize('count', [5, 7, 8])
+def test_cpu_batch_preserves_frame_order_and_motion(tmp_path, count, monkeypatch):
+    class BatchDetector(FakeYOLO):
+        def track(self, images, **kwargs):
+            frames = images if isinstance(images, list) else [images]
+            assert kwargs.get('batch', 1) == len(frames)
+            assert kwargs['persist']
+            return [FakeYOLO.track(self, frame, **kwargs)[0] for frame in frames]
+
+    def translate(camera, frame):
+        camera.cumulative[0] += 1
+        return np.array([1., 0.])
+
+    monkeypatch.setattr(CameraMotion, 'update', translate)
+    src = make_video(tmp_path, frames=count)
+    outputs = []
+    for size in (1, 4):
+        detector = BatchDetector()
+        result = run_video_pipeline(src, tmp_path / str(size), max_frames=count + 1,
+                                    injected_model=detector, profile='balanced', inference_batch=size)
+        assert result['summary']['frames'] == count
+        assert detector.kwargs[0].get('batch', 1) == size
+        with open(result['csv_path'], newline='') as fh:
+            rows = list(csv.DictReader(fh))
+        assert [int(r['frame']) for r in rows[::3]] == list(range(count))
+        assert float(rows[-3]['distance']) == count - 1
+        outputs.append(rows)
+    assert outputs[0] == outputs[1]
+
+
 def test_h264_one_pass_writes_playable_file(tmp_path):
     if ffmpeg_binary() is None:pytest.skip('FFmpeg not available')
     dest=tmp_path/'one_pass.mp4'

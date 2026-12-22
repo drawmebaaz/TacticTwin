@@ -331,6 +331,10 @@ def _cached_yolo(weights: str):
     return YOLO(weights)
 
 
+def _inference_batch(device: str, profile: str) -> int:
+    return 4 if device == 'cpu' and profile in ('balanced', 'fast') else 1
+
+
 def _run_job(job_id: str, calibration: dict | None):
     from tactictwin.video_ui import run_video_pipeline
     job = _job(job_id)
@@ -349,7 +353,8 @@ def _run_job(job_id: str, calibration: dict | None):
                                    confidence=job['confidence'], calibration=calibration_path,
                                    progress=on_progress, profile=job['profile'], browser_ready=True,
                                    team0=job['team0'], team1=job['team1'], home_attacks=job['home_attacks'],
-                                   injected_model=model_instance)
+                                   injected_model=model_instance,
+                                   inference_batch=_inference_batch(job['device'], job['profile']))
         if not result['summary'].get('browser_ready', False):
             result['warnings'].append('Browser playback codec could not be guaranteed. If the video does not play here, download the MP4 and use VLC. Install FFmpeg for browser-compatible H.264.')
         dataset_id = None
@@ -415,8 +420,10 @@ async def analyze_video(file: UploadFile = File(...), model: str = Form('yolo11n
     except (ValueError, TypeError, json.JSONDecodeError, OSError) as exc:
         shutil.rmtree(folder, ignore_errors=True)
         raise HTTPException(422, str(exc)) from exc
+    # Only invalidate earlier single-image results when batching changes inference.
+    engine = '2.0.1' if _inference_batch(device, profile) > 1 else '2.0.0'
     run_config = json.dumps(dict(digest=digest, model=model, profile=profile, device=device,
-                                 engine='2.0.0',frames=max_frames, confidence=confidence, calibration=calibration,
+                                 engine=engine, frames=max_frames, confidence=confidence, calibration=calibration,
                                  team0=team0, direction=home_attacks), sort_keys=True)
     config_hash = hashlib.sha256(run_config.encode('utf-8')).hexdigest()
     with _locks:

@@ -94,7 +94,7 @@ def ensure_browser_mp4(source:Path)->tuple[Path,str]:
 def run_video_pipeline(input_path,output_dir,model='yolo11n.pt',device='cpu',
                        max_frames=300,confidence=.2,calibration=None,progress=None,
                        injected_model=None,team0='home',team1='away',home_attacks=1,
-                       profile='quality',browser_ready=False):
+                       profile='quality',browser_ready=False,inference_batch=1):
     """Process user video, optionally export canonical pitch states if calibrated.
 
     Max 1<=frames<=30000 to prevent accidentally processing multi-hour uploads.
@@ -119,7 +119,7 @@ def run_video_pipeline(input_path,output_dir,model='yolo11n.pt',device='cpu',
                    team_samples=12,possession_px=60,max_frames=int(max_frames),preview=False,
                    browser_ready=bool(browser_ready),filter_classes=True,fp16=use_fp16,
                    camera_scale=opts['camera_scale'],camera_interval=opts['camera_interval'],
-                   prefetch_frames=2, encoder_queue=2)
+                   prefetch_frames=max(2, inference_batch), encoder_queue=2, inference_batch=inference_batch)
     summary=analyze(args,model=injected_model,progress=progress)
     result={'summary':summary,'performance_profile':profile,'video_path':str(output_dir/'annotated.mp4'),
             'csv_path':str(output_dir/'tracks.csv'),'states_path':None,'warnings':[]}

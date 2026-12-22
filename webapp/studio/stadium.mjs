@@ -280,6 +280,9 @@ export class Stadium {
       for (const side of [true, false]) {
         const length = (side ? L : W) + 24,
           edge = (side ? W : L) / 2
+        // Face the pitch. A camera behind a stand must see through its back
+        // to the players, while the opposite stand stays visible.
+        const inward = side ? (d > 0 ? Math.PI : 0) : -d * Math.PI / 2
         const wall = (offset, y, height, mat) =>
           mesh(
             new T.PlaneGeometry(length, height),
@@ -287,16 +290,15 @@ export class Stadium {
             side ? 0 : d * (edge + offset),
             y,
             side ? d * (edge + offset) : 0,
-            side ? 0 : Math.PI / 2,
+            inward,
           )
-        const stand = wall(11, 11, 26, new T.MeshBasicMaterial({ map: fans, side: T.DoubleSide }))
-        if (side) stand.rotation.x = d * 0.46
-        else stand.rotateX(-d * 0.46)
+        const stand = wall(11, 11, 26, new T.MeshBasicMaterial({ map: fans }))
+        stand.rotateX(-0.46)
         wall(
           3.5,
           0.55,
           1.1,
-          new T.MeshBasicMaterial({ color: side ? '#1c2842' : '#a72c25', side: T.DoubleSide }),
+          new T.MeshBasicMaterial({ color: side ? '#1c2842' : '#a72c25' }),
         )
       }
     }
